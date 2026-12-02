@@ -1,0 +1,98 @@
+import {
+  Card,
+  CardActionArea,
+  CardContent,
+  Chip,
+  Stack,
+  Typography
+} from '@mui/material';
+
+import { Link as RouterLink } from 'react-router-dom';
+
+import type {
+  EntertainmentItem
+} from './entertainment.types';
+
+type Props = {
+  item: EntertainmentItem;
+};
+
+export function EntertainmentCard({ item }: Props) {
+  return (
+    <Card
+      variant="outlined"
+      sx={{
+        height: '100%',
+        borderRadius: 3
+      }}
+    >
+      <CardActionArea
+        component={RouterLink}
+        to={`/entertainment/${item.id}`}
+        sx={{
+          height: '100%',
+          display: 'flex',
+          alignItems: 'stretch'
+        }}
+      >
+        <CardContent sx={{ p: 3, width: '100%' }}>
+          <Stack spacing={2}>
+            <Stack
+              direction="row"
+              sx={{
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 1,
+                flexWrap: 'wrap'
+              }}
+            >
+              <Chip
+                label={item.category}
+                color="primary"
+                variant="outlined"
+                size="small"
+              />
+
+              {item.featured && (
+                <Chip
+                  label="Featured"
+                  color="secondary"
+                  size="small"
+                />
+              )}
+            </Stack>
+
+            <Typography
+              variant="h6"
+              sx={{ fontWeight: 700 }}
+            >
+              {item.title}
+            </Typography>
+
+            <Typography
+              variant="body2"
+              color="text.secondary"
+            >
+              {item.summary}
+            </Typography>
+
+            <Typography
+              variant="caption"
+              color="text.secondary"
+            >
+              {item.date}
+            </Typography>
+
+            <Typography
+              variant="body2"
+              color="primary"
+              sx={{ fontWeight: 700 }}
+            >
+              View details
+            </Typography>
+          </Stack>
+        </CardContent>
+      </CardActionArea>
+    </Card>
+  );
+}

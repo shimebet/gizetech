@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gize Tech Dashboard Hook Security Tests</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      background: #f1f5f9;
+      color: #172033;
+      font-family: Arial, sans-serif;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: auto;
+      padding: 28px;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+
+    h1 {
+      font-size: 26px;
+      margin-top: 0;
+    }
+
+    p {
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    pre {
+      padding: 20px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.7;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      background: #1646a0;
+      color: white;
+      padding: 12px 18px;
+      margin-right: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>Dashboard Hook Security Tests</h1>
+
+    <p>
+      Gize Tech | Phase 7F-4D-2C<br />
+      24 authentication, authorization and session isolation tests.
+      All dashboard responses are simulated.
+    </p>
+
+    <button type="button" id="copy">
+      Copy test report
+    </button>
+
+    <button type="button" id="rerun">
+      Run again
+    </button>
+
+    <pre id="results"></pre>
+  </main>
+
+  <script type="module">
+    const copy = document.getElementById('copy');
+
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(
+          document.getElementById('results').textContent
+        );
+
+        copy.textContent = 'Report copied';
+      } catch {
+        copy.textContent = 'Select and copy report manually';
+      }
+    });
+
+    document.getElementById('rerun').addEventListener(
+      'click',
+      () => window.location.reload()
+    );
+  </script>
+
+  <script
+    type="module"
+    src="./dashboard-hook-harness.tsx"
+  ></script>
+</body>
+</html>

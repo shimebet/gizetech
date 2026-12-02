@@ -1,0 +1,105 @@
+import type {
+  SportMatch, SportArticle, SportCategory
+} from './sport.types';
+
+export const sportCategories: Array<'All' | SportCategory> = [
+  'All',
+  'Football',
+  'Basketball',
+  'Athletics',
+  'Other'
+];
+
+// Fictional demonstration data. Not real match results.
+export const matches: SportMatch[] = [
+  {
+    id: 1,
+    sport: 'Football',
+    competition: 'Demo Football League',
+    homeTeam: 'Blue City FC',
+    awayTeam: 'Green Valley FC',
+    homeScore: 2,
+    awayScore: 1,
+    date: '2026-11-20',
+    time: '16:00',
+    status: 'finished'
+  },
+  {
+    id: 2,
+    sport: 'Football',
+    competition: 'Demo Football League',
+    homeTeam: 'Capital United',
+    awayTeam: 'Eastern Stars',
+    date: '2026-12-02',
+    time: '18:30',
+    status: 'scheduled'
+  },
+  {
+    id: 3,
+    sport: 'Basketball',
+    competition: 'Demo Basketball Cup',
+    homeTeam: 'City Hoopers',
+    awayTeam: 'Mountain Eagles',
+    homeScore: 86,
+    awayScore: 79,
+    date: '2026-11-19',
+    time: '19:00',
+    status: 'finished'
+  },
+  {
+    id: 4,
+    sport: 'Basketball',
+    competition: 'Demo Basketball Cup',
+    homeTeam: 'River Giants',
+    awayTeam: 'Metro Lions',
+    date: '2026-12-04',
+    time: '20:00',
+    status: 'scheduled'
+  },
+  {
+    id: 5,
+    sport: 'Athletics',
+    competition: 'Demo Athletics Challenge',
+    homeTeam: 'Team Horizon',
+    awayTeam: 'Team Summit',
+    date: '2026-12-06',
+    time: '09:00',
+    status: 'scheduled'
+  },
+  {
+    id: 6,
+    sport: 'Football',
+    competition: 'Demo Regional Cup',
+    homeTeam: 'Northern FC',
+    awayTeam: 'Southern FC',
+    homeScore: 0,
+    awayScore: 0,
+    date: '2026-11-18',
+    time: '15:00',
+    status: 'finished'
+  }
+];
+
+export const sportArticles: SportArticle[] = [
+  {
+    id: 1,
+    title: 'Digital Platforms Transform Sports Coverage',
+    sport: 'Football',
+    summary: 'Exploring new ways fans can follow teams and competitions.',
+    date: '2026-11-20'
+  },
+  {
+    id: 2,
+    title: 'Basketball Training and Youth Development',
+    sport: 'Basketball',
+    summary: 'How structured training can support young athletes.',
+    date: '2026-11-19'
+  },
+  {
+    id: 3,
+    title: 'Athletics and the Importance of Preparation',
+    sport: 'Athletics',
+    summary: 'Training, consistency and recovery in athletic performance.',
+    date: '2026-11-18'
+  }
+];

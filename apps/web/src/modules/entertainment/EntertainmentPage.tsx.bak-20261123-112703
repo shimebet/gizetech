@@ -1,0 +1,202 @@
+import { useMemo, useState } from 'react';
+
+import {
+  Box,
+  Chip,
+  Grid,
+  InputAdornment,
+  Paper,
+  Stack,
+  TextField,
+  Typography
+} from '@mui/material';
+
+import {
+  Movie,
+  Search
+} from '@mui/icons-material';
+
+import {
+  entertainmentCategories,
+  entertainmentItems
+} from './entertainment.data';
+
+import { EntertainmentCard } from './EntertainmentCard';
+
+import type {
+  EntertainmentCategory
+} from './entertainment.types';
+
+export default function EntertainmentPage() {
+  const [category, setCategory] =
+    useState<'All' | EntertainmentCategory>('All');
+
+  const [search, setSearch] = useState('');
+
+  const filtered = useMemo(() => {
+    const term = search.trim().toLowerCase();
+
+    return entertainmentItems.filter((item) => {
+      const categoryMatches =
+        category === 'All' ||
+        item.category === category;
+
+      const searchMatches =
+        !term ||
+        `${item.title} ${item.summary} ${item.category}`
+          .toLowerCase()
+          .includes(term);
+
+      return categoryMatches && searchMatches;
+    });
+  }, [category, search]);
+
+  const featured = entertainmentItems.filter(
+    (item) => item.featured
+  );
+
+  return (
+    <Stack spacing={4}>
+      <Box>
+        <Stack
+          direction="row"
+          sx={{
+            alignItems: 'center',
+            gap: 2,
+            mb: 2
+          }}
+        >
+          <Movie
+            color="primary"
+            fontSize="large"
+          />
+
+          <Typography
+            variant="h4"
+            sx={{ fontWeight: 800 }}
+          >
+            Gize Tech Entertainment
+          </Typography>
+        </Stack>
+
+        <Typography color="text.secondary">
+          Discover movies, music, television and events.
+        </Typography>
+      </Box>
+
+      <Paper
+        variant="outlined"
+        sx={{
+          p: 2,
+          borderRadius: 2
+        }}
+      >
+        <Typography
+          variant="caption"
+          color="text.secondary"
+        >
+          Demonstration content only.
+          Listings and events are fictional.
+        </Typography>
+      </Paper>
+
+      <Box component="section">
+        <Typography
+          variant="h5"
+          sx={{ fontWeight: 700, mb: 3 }}
+        >
+          Featured Entertainment
+        </Typography>
+
+        <Grid container spacing={3}>
+          {featured.map((item) => (
+            <Grid
+              key={item.id}
+              size={{ xs: 12, md: 6, lg: 4 }}
+            >
+              <EntertainmentCard item={item} />
+            </Grid>
+          ))}
+        </Grid>
+      </Box>
+
+      <Box component="section">
+        <Stack spacing={3}>
+          <Typography
+            variant="h5"
+            sx={{ fontWeight: 700 }}
+          >
+            Explore Entertainment
+          </Typography>
+
+          <TextField
+            fullWidth
+            label="Search entertainment"
+            placeholder="Search movies, music, TV or events"
+            value={search}
+            onChange={(event) =>
+              setSearch(event.target.value)
+            }
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search />
+                  </InputAdornment>
+                )
+              }
+            }}
+          />
+
+          <Stack
+            direction="row"
+            sx={{ gap: 1, flexWrap: 'wrap' }}
+          >
+            {entertainmentCategories.map((item) => (
+              <Chip
+                key={item}
+                label={item}
+                clickable
+                color={
+                  category === item
+                    ? 'primary'
+                    : 'default'
+                }
+                variant={
+                  category === item
+                    ? 'filled'
+                    : 'outlined'
+                }
+                onClick={() => setCategory(item)}
+              />
+            ))}
+          </Stack>
+
+          <Grid container spacing={3}>
+            {filtered.map((item) => (
+              <Grid
+                key={item.id}
+                size={{ xs: 12, md: 6, lg: 4 }}
+              >
+                <EntertainmentCard item={item} />
+              </Grid>
+            ))}
+          </Grid>
+
+          {filtered.length === 0 && (
+            <Typography color="text.secondary">
+              No entertainment content matches your search.
+            </Typography>
+          )}
+
+          <Typography
+            variant="caption"
+            color="text.secondary"
+          >
+            Showing {filtered.length} demonstration items.
+          </Typography>
+        </Stack>
+      </Box>
+    </Stack>
+  );
+}

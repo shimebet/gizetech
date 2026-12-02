@@ -1,0 +1,260 @@
+import { useMemo, useState } from 'react';
+
+import {
+  Box,
+  Chip,
+  Grid,
+  InputAdornment,
+  Paper,
+  Stack,
+  TextField,
+  Typography
+} from '@mui/material';
+
+import {
+  CampaignOutlined,
+  Search
+} from '@mui/icons-material';
+
+import {
+  getPromotionStatus,
+  promotionCampaigns,
+  promotionCategories
+} from './promotions.data';
+
+import { PromotionCard } from './PromotionCard';
+
+import type {
+  PromotionCategory,
+  PromotionStatus
+} from './promotions.types';
+
+const statusFilters:
+  Array<'All' | PromotionStatus> = [
+    'All',
+    'Active',
+    'Upcoming',
+    'Expired'
+  ];
+
+export default function PromotionPage() {
+  const [category, setCategory] =
+    useState<'All' | PromotionCategory>('All');
+
+  const [status, setStatus] =
+    useState<'All' | PromotionStatus>('All');
+
+  const [search, setSearch] = useState('');
+
+  const featured = promotionCampaigns.filter(
+    (campaign) => campaign.featured
+  );
+
+  const filtered = useMemo(() => {
+    const term = search.trim().toLowerCase();
+
+    return promotionCampaigns.filter((campaign) => {
+      const categoryMatches =
+        category === 'All' ||
+        campaign.category === category;
+
+      const statusMatches =
+        status === 'All' ||
+        getPromotionStatus(campaign) === status;
+
+      const searchMatches =
+        !term ||
+        `${campaign.title} ${campaign.summary} ${campaign.category}`
+          .toLowerCase()
+          .includes(term);
+
+      return (
+        categoryMatches &&
+        statusMatches &&
+        searchMatches
+      );
+    });
+  }, [category, status, search]);
+
+  return (
+    <Stack spacing={4}>
+      <Box>
+        <Stack
+          direction="row"
+          spacing={2}
+          sx={{ alignItems: 'center', mb: 2 }}
+        >
+          <CampaignOutlined
+            color="primary"
+            fontSize="large"
+          />
+
+          <Typography
+            variant="h4"
+            sx={{ fontWeight: 800 }}
+          >
+            Gize Tech Promotions
+          </Typography>
+        </Stack>
+
+        <Typography color="text.secondary">
+          Discover featured campaigns and upcoming
+          promotional experiences.
+        </Typography>
+      </Box>
+
+      <Paper
+        variant="outlined"
+        sx={{
+          p: 2,
+          borderRadius: 2
+        }}
+      >
+        <Typography
+          variant="body2"
+          color="text.secondary"
+        >
+          Demonstration campaigns only.
+          No real discounts, redemptions or commercial
+          benefits are available.
+        </Typography>
+      </Paper>
+
+      <Box component="section">
+        <Typography
+          variant="h5"
+          sx={{ fontWeight: 800, mb: 3 }}
+        >
+          Featured Promotions
+        </Typography>
+
+        <Grid container spacing={3}>
+          {featured.map((campaign) => (
+            <Grid
+              key={campaign.id}
+              size={{ xs: 12, md: 6, lg: 4 }}
+            >
+              <PromotionCard campaign={campaign} />
+            </Grid>
+          ))}
+        </Grid>
+      </Box>
+
+      <Box component="section">
+        <Stack spacing={3}>
+          <Typography
+            variant="h5"
+            sx={{ fontWeight: 800 }}
+          >
+            Explore All Promotions
+          </Typography>
+
+          <TextField
+            fullWidth
+            label="Search promotions"
+            placeholder="Search campaigns or topics"
+            value={search}
+            onChange={(event) =>
+              setSearch(event.target.value)
+            }
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search />
+                  </InputAdornment>
+                )
+              }
+            }}
+          />
+
+          <Typography
+            variant="subtitle2"
+            sx={{ fontWeight: 700 }}
+          >
+            Categories
+          </Typography>
+
+          <Stack
+            direction="row"
+            sx={{ gap: 1, flexWrap: 'wrap' }}
+          >
+            {promotionCategories.map((item) => (
+              <Chip
+                key={item}
+                label={item}
+                clickable
+                color={
+                  category === item
+                    ? 'primary'
+                    : 'default'
+                }
+                variant={
+                  category === item
+                    ? 'filled'
+                    : 'outlined'
+                }
+                onClick={() => setCategory(item)}
+              />
+            ))}
+          </Stack>
+
+          <Typography
+            variant="subtitle2"
+            sx={{ fontWeight: 700 }}
+          >
+            Campaign Status
+          </Typography>
+
+          <Stack
+            direction="row"
+            sx={{ gap: 1, flexWrap: 'wrap' }}
+          >
+            {statusFilters.map((item) => (
+              <Chip
+                key={item}
+                label={item}
+                clickable
+                color={
+                  status === item
+                    ? 'primary'
+                    : 'default'
+                }
+                variant={
+                  status === item
+                    ? 'filled'
+                    : 'outlined'
+                }
+                onClick={() => setStatus(item)}
+              />
+            ))}
+          </Stack>
+
+          <Grid container spacing={3}>
+            {filtered.map((campaign) => (
+              <Grid
+                key={campaign.id}
+                size={{ xs: 12, md: 6, lg: 4 }}
+              >
+                <PromotionCard campaign={campaign} />
+              </Grid>
+            ))}
+          </Grid>
+
+          {filtered.length === 0 && (
+            <Typography color="text.secondary">
+              No campaigns match your filters.
+            </Typography>
+          )}
+
+          <Typography
+            variant="caption"
+            color="text.secondary"
+          >
+            Showing {filtered.length} demonstration campaigns.
+          </Typography>
+        </Stack>
+      </Box>
+    </Stack>
+  );
+}

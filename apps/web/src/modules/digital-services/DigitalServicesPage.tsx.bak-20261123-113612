@@ -1,0 +1,200 @@
+import { useMemo, useState } from 'react';
+
+import {
+  Box,
+  Chip,
+  Grid,
+  InputAdornment,
+  Paper,
+  Stack,
+  TextField,
+  Typography
+} from '@mui/material';
+
+import {
+  Apps,
+  Search
+} from '@mui/icons-material';
+
+import {
+  digitalServices,
+  serviceCategories
+} from './digital-services.data';
+
+import { ServiceCard } from './ServiceCard';
+
+import type {
+  ServiceCategory
+} from './digital-services.types';
+
+export default function DigitalServicesPage() {
+  const [category, setCategory] =
+    useState<'All' | ServiceCategory>('All');
+
+  const [search, setSearch] = useState('');
+
+  const filtered = useMemo(() => {
+    const term = search.trim().toLowerCase();
+
+    return digitalServices.filter((service) => {
+      const categoryMatches =
+        category === 'All' ||
+        service.category === category;
+
+      const searchMatches =
+        !term ||
+        `${service.title} ${service.summary} ${service.category}`
+          .toLowerCase()
+          .includes(term);
+
+      return categoryMatches && searchMatches;
+    });
+  }, [category, search]);
+
+  const featured = digitalServices.filter(
+    (service) => service.featured
+  );
+
+  return (
+    <Stack spacing={4}>
+      <Box>
+        <Stack
+          direction="row"
+          spacing={2}
+          sx={{ alignItems: 'center', mb: 2 }}
+        >
+          <Apps
+            color="primary"
+            fontSize="large"
+          />
+
+          <Typography
+            variant="h4"
+            sx={{ fontWeight: 800 }}
+          >
+            Gize Tech Digital Services
+          </Typography>
+        </Stack>
+
+        <Typography color="text.secondary">
+          Explore digital service information and future service opportunities.
+        </Typography>
+      </Box>
+
+      <Paper
+        variant="outlined"
+        sx={{
+          p: 2,
+          borderRadius: 2
+        }}
+      >
+        <Typography
+          variant="body2"
+          color="text.secondary"
+        >
+          This is a demonstration catalog.
+          No real applications, payments, bookings or account lookups
+          are available through these pages.
+        </Typography>
+      </Paper>
+
+      <Box component="section">
+        <Typography
+          variant="h5"
+          sx={{ fontWeight: 800, mb: 3 }}
+        >
+          Featured Digital Services
+        </Typography>
+
+        <Grid container spacing={3}>
+          {featured.map((service) => (
+            <Grid
+              key={service.id}
+              size={{ xs: 12, md: 6, lg: 4 }}
+            >
+              <ServiceCard service={service} />
+            </Grid>
+          ))}
+        </Grid>
+      </Box>
+
+      <Box component="section">
+        <Stack spacing={3}>
+          <Typography
+            variant="h5"
+            sx={{ fontWeight: 800 }}
+          >
+            Explore All Services
+          </Typography>
+
+          <TextField
+            fullWidth
+            label="Search digital services"
+            placeholder="Search services or categories"
+            value={search}
+            onChange={(event) =>
+              setSearch(event.target.value)
+            }
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search />
+                  </InputAdornment>
+                )
+              }
+            }}
+          />
+
+          <Stack
+            direction="row"
+            sx={{ gap: 1, flexWrap: 'wrap' }}
+          >
+            {serviceCategories.map((item) => (
+              <Chip
+                key={item}
+                label={item}
+                clickable
+                color={
+                  category === item
+                    ? 'primary'
+                    : 'default'
+                }
+                variant={
+                  category === item
+                    ? 'filled'
+                    : 'outlined'
+                }
+                onClick={() => setCategory(item)}
+              />
+            ))}
+          </Stack>
+
+          <Grid container spacing={3}>
+            {filtered.map((service) => (
+              <Grid
+                key={service.id}
+                size={{ xs: 12, md: 6, lg: 4 }}
+              >
+                <ServiceCard service={service} />
+              </Grid>
+            ))}
+          </Grid>
+
+          {filtered.length === 0 && (
+            <Typography color="text.secondary">
+              No digital services match your search.
+            </Typography>
+          )}
+
+          <Typography
+            variant="caption"
+            color="text.secondary"
+          >
+            Showing {filtered.length} demonstration services.
+          </Typography>
+        </Stack>
+      </Box>
+    </Stack>
+  );
+}

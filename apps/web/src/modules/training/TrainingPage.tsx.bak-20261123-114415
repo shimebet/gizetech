@@ -1,0 +1,258 @@
+import { useMemo, useState } from 'react';
+
+import {
+  Box,
+  Chip,
+  Grid,
+  InputAdornment,
+  Paper,
+  Stack,
+  TextField,
+  Typography
+} from '@mui/material';
+
+import {
+  School,
+  Search
+} from '@mui/icons-material';
+
+import {
+  trainingCategories,
+  trainingCourses,
+  trainingLevels
+} from './training.data';
+
+import { TrainingCard } from './TrainingCard';
+
+import type {
+  TrainingCategory,
+  TrainingLevel
+} from './training.types';
+
+export default function TrainingPage() {
+  const [category, setCategory] =
+    useState<'All' | TrainingCategory>('All');
+
+  const [level, setLevel] =
+    useState<'All' | TrainingLevel>('All');
+
+  const [search, setSearch] = useState('');
+
+  const filtered = useMemo(() => {
+    const term = search.trim().toLowerCase();
+
+    return trainingCourses.filter((course) => {
+      const categoryMatches =
+        category === 'All' ||
+        course.category === category;
+
+      const levelMatches =
+        level === 'All' ||
+        course.level === level;
+
+      const searchMatches =
+        !term ||
+        `${course.title} ${course.summary} ${course.category}`
+          .toLowerCase()
+          .includes(term);
+
+      return (
+        categoryMatches &&
+        levelMatches &&
+        searchMatches
+      );
+    });
+  }, [category, level, search]);
+
+  const featured = trainingCourses.filter(
+    (course) => course.featured
+  );
+
+  return (
+    <Stack spacing={4}>
+      <Box>
+        <Stack
+          direction="row"
+          spacing={2}
+          sx={{ alignItems: 'center', mb: 2 }}
+        >
+          <School
+            color="primary"
+            fontSize="large"
+          />
+
+          <Typography
+            variant="h4"
+            sx={{ fontWeight: 800 }}
+          >
+            Gize Tech Training
+          </Typography>
+        </Stack>
+
+        <Typography color="text.secondary">
+          Explore practical training programs and
+          future digital learning opportunities.
+        </Typography>
+      </Box>
+
+      <Paper
+        variant="outlined"
+        sx={{
+          p: 2,
+          borderRadius: 2
+        }}
+      >
+        <Typography
+          variant="body2"
+          color="text.secondary"
+        >
+          Demonstration training catalog only.
+          Enrollment, lessons, assessments, payments
+          and certificates are not yet available.
+        </Typography>
+      </Paper>
+
+      <Box component="section">
+        <Typography
+          variant="h5"
+          sx={{ fontWeight: 800, mb: 3 }}
+        >
+          Featured Courses
+        </Typography>
+
+        <Grid container spacing={3}>
+          {featured.map((course) => (
+            <Grid
+              key={course.id}
+              size={{ xs: 12, md: 6, lg: 4 }}
+            >
+              <TrainingCard course={course} />
+            </Grid>
+          ))}
+        </Grid>
+      </Box>
+
+      <Box component="section">
+        <Stack spacing={3}>
+          <Typography
+            variant="h5"
+            sx={{ fontWeight: 800 }}
+          >
+            Explore All Courses
+          </Typography>
+
+          <TextField
+            fullWidth
+            label="Search training courses"
+            placeholder="Search courses or topics"
+            value={search}
+            onChange={(event) =>
+              setSearch(event.target.value)
+            }
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search />
+                  </InputAdornment>
+                )
+              }
+            }}
+          />
+
+          <Typography
+            variant="subtitle2"
+            sx={{ fontWeight: 700 }}
+          >
+            Categories
+          </Typography>
+
+          <Stack
+            direction="row"
+            sx={{
+              gap: 1,
+              flexWrap: 'wrap'
+            }}
+          >
+            {trainingCategories.map((item) => (
+              <Chip
+                key={item}
+                label={item}
+                clickable
+                color={
+                  category === item
+                    ? 'primary'
+                    : 'default'
+                }
+                variant={
+                  category === item
+                    ? 'filled'
+                    : 'outlined'
+                }
+                onClick={() => setCategory(item)}
+              />
+            ))}
+          </Stack>
+
+          <Typography
+            variant="subtitle2"
+            sx={{ fontWeight: 700 }}
+          >
+            Difficulty Level
+          </Typography>
+
+          <Stack
+            direction="row"
+            sx={{
+              gap: 1,
+              flexWrap: 'wrap'
+            }}
+          >
+            {trainingLevels.map((item) => (
+              <Chip
+                key={item}
+                label={item}
+                clickable
+                color={
+                  level === item
+                    ? 'primary'
+                    : 'default'
+                }
+                variant={
+                  level === item
+                    ? 'filled'
+                    : 'outlined'
+                }
+                onClick={() => setLevel(item)}
+              />
+            ))}
+          </Stack>
+
+          <Grid container spacing={3}>
+            {filtered.map((course) => (
+              <Grid
+                key={course.id}
+                size={{ xs: 12, md: 6, lg: 4 }}
+              >
+                <TrainingCard course={course} />
+              </Grid>
+            ))}
+          </Grid>
+
+          {filtered.length === 0 && (
+            <Typography color="text.secondary">
+              No training courses match your filters.
+            </Typography>
+          )}
+
+          <Typography
+            variant="caption"
+            color="text.secondary"
+          >
+            Showing {filtered.length} demonstration courses.
+          </Typography>
+        </Stack>
+      </Box>
+    </Stack>
+  );
+}

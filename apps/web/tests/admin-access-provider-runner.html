@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gize Tech - Authorization Provider Tests</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f5f7fb;
+      color: #172b4d;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 32px auto;
+      padding: 24px;
+    }
+
+    header {
+      background: #102c50;
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin: 0 0 8px;
+    }
+
+    p { line-height: 1.6; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 8px;
+      background: #1646a0;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    pre {
+      background: white;
+      border: 1px solid #dbe3ed;
+      padding: 20px;
+      border-radius: 12px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    #status {
+      font-weight: 600;
+    }
+
+    .passed { color: #087443; }
+    .failed { color: #b91c1c; }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <h1>GIZE TECH - Security Verification</h1>
+      <div>PHASE 7F-4E-3C</div>
+      <div>Authorization Provider Browser Tests</div>
+    </header>
+
+    <p>
+      Twenty controlled browser tests.
+      Authentication and HTTP responses are simulated.
+      No real credentials are required.
+    </p>
+
+    <div class="actions">
+      <button id="run" type="button">Run tests</button>
+      <button id="copy" type="button" disabled>Copy report</button>
+    </div>
+
+    <p id="status" role="status">Preparing tests...</p>
+
+    <pre id="report">Waiting for test execution.</pre>
+  </main>
+
+  <script type="module">
+    const runButton = document.getElementById('run');
+    const copyButton = document.getElementById('copy');
+    const report = document.getElementById('report');
+    const status = document.getElementById('status');
+
+    async function run() {
+      runButton.disabled = true;
+      copyButton.disabled = true;
+
+      status.className = '';
+      status.textContent = 'Running security tests...';
+      report.textContent = 'Please wait.';
+
+      try {
+        const { runProviderTests } = await import(
+          './admin-access-provider-harness.tsx'
+        );
+
+        const result = await runProviderTests();
+
+        report.textContent = result;
+
+        const passed = result.endsWith(
+          'PHASE 7F-4E-3C PASSED'
+        );
+
+        status.className = passed ? 'passed' : 'failed';
+
+        status.textContent = passed
+          ? 'All 20 security tests passed.'
+          : 'One or more security tests failed.';
+      } catch (error) {
+        status.className = 'failed';
+        status.textContent = 'Test runner failed.';
+
+        report.textContent =
+          String(error) +
+          '\nPHASE 7F-4E-3C FAILED';
+      } finally {
+        runButton.disabled = false;
+        copyButton.disabled = false;
+      }
+    }
+
+    runButton.addEventListener('click', run);
+
+    copyButton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(
+          report.textContent
+        );
+
+        copyButton.textContent = 'Copied';
+
+        setTimeout(() => {
+          copyButton.textContent = 'Copy report';
+        }, 1500);
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+
+        range.selectNodeContents(report);
+
+        selection.removeAllRanges();
+        selection.addRange(range);
+
+        copyButton.textContent = 'Press Ctrl+C';
+      }
+    });
+
+    void run();
+  </script>
+</body>
+</html>

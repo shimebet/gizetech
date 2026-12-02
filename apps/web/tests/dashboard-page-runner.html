@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gize Tech Dashboard Security Tests</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      color: #102c50;
+      margin: 24px;
+    }
+    pre {
+      background: white;
+      padding: 20px;
+      border: 1px solid #d6dce5;
+      border-radius: 12px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.6;
+    }
+    #test-host {
+      position: absolute;
+      left: -10000px;
+      width: 1200px;
+    }
+    button {
+      padding: 10px 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Gize Tech Dashboard Security Tests</h1>
+  <p>PHASE 7F-4G-3 - 32 browser tests</p>
+  <button id="copy" type="button">Copy test report</button>
+  <pre id="report">Preparing tests...</pre>
+  <div id="test-host"></div>
+
+  <script type="module">
+    import {
+      runDashboardTests
+    } from './dashboard-page-harness.tsx';
+
+    const report = document.getElementById('report');
+    const host = document.getElementById('test-host');
+
+    document.getElementById('copy')
+      .addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(report.textContent);
+        } catch {
+          alert('Select and copy the report manually.');
+        }
+      });
+
+    try {
+      await runDashboardTests(host, report);
+    } catch (error) {
+      report.textContent +=
+        '\nFATAL: ' + String(error) +
+        '\nPHASE 7F-4G-3 FAILED';
+    }
+  </script>
+</body>
+</html>
