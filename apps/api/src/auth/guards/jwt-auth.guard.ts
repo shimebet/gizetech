@@ -61,12 +61,14 @@ export class JwtAuthGuard implements CanActivate {
     let payload: {
       sub: string;
       username: string;
+      sid: string;
     };
 
     try {
       payload = await this.jwt.verifyAsync<{
         sub: string;
         username: string;
+        sid: string;
       }>(parts[1], {
         secret,
         algorithms: ['HS256'],
@@ -80,7 +82,9 @@ export class JwtAuthGuard implements CanActivate {
     if (
       !payload ||
       typeof payload.sub !== 'string' ||
-      typeof payload.username !== 'string'
+      typeof payload.username !== 'string' ||
+      typeof payload.sid !== 'string' ||
+      payload.sid.length === 0
     ) {
       throw new UnauthorizedException(
         'Invalid access token payload',
@@ -105,6 +109,28 @@ export class JwtAuthGuard implements CanActivate {
     ) {
       throw new UnauthorizedException(
         'Account unavailable',
+      );
+    }
+
+    const session = await this.prisma.authSession.findUnique({
+      where: {
+        id: payload.sid,
+      },
+      select: {
+        userId: true,
+        revokedAt: true,
+        expiresAt: true,
+      },
+    });
+
+    if (
+      !session ||
+      session.userId !== user.id ||
+      session.revokedAt !== null ||
+      session.expiresAt <= new Date()
+    ) {
+      throw new UnauthorizedException(
+        'Session unavailable or expired',
       );
     }
 

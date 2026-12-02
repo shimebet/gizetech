@@ -94,6 +94,8 @@ model AuthSession {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  refreshTokenHistory AuthRefreshTokenHistory[]
+
   @@index([userId])
   @@index([expiresAt])
   @@map("auth_sessions")
@@ -151,4 +153,18 @@ model AuditLog {
   @@index([entityType, entityId])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+model AuthRefreshTokenHistory {
+  id          String   @id @default(uuid())
+  sessionId   String   @db.VarChar(36)
+  tokenDigest String   @unique @db.Char(64)
+  consumedAt  DateTime @default(now())
+  expiresAt   DateTime
+
+  session AuthSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, consumedAt])
+  @@index([expiresAt])
+  @@map("auth_refresh_token_history")
 }

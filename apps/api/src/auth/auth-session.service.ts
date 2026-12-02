@@ -3,6 +3,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import * as argon2 from 'argon2';
+import { createHash } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   generateRefreshToken,
@@ -39,10 +40,44 @@ export class AuthSessionService {
     });
 
     return {
+      sessionId: generated.sessionId,
       refreshToken: generated.refreshToken,
       refreshExpiresIn:
         REFRESH_TOKEN_LIFETIME_MS / 1000,
     };
+  }
+
+  private tokenDigest(token: string): string {
+    return createHash('sha256')
+      .update(token, 'utf8')
+      .digest('hex');
+  }
+
+  private async revokeKnownReplay(
+    sessionId: string,
+    tokenDigest: string,
+  ): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const consumed =
+        await tx.authRefreshTokenHistory.findUnique({
+          where: { tokenDigest },
+          select: { sessionId: true },
+        });
+
+      if (!consumed || consumed.sessionId !== sessionId) {
+        return;
+      }
+
+      await tx.authSession.updateMany({
+        where: {
+          id: sessionId,
+          revokedAt: null,
+        },
+        data: {
+          revokedAt: new Date(),
+        },
+      });
+    });
   }
 
   async rotateSession(refreshToken: string) {
@@ -53,6 +88,8 @@ export class AuthSessionService {
         'Invalid refresh token',
       );
     }
+
+    const digest = this.tokenDigest(refreshToken);
 
     const session = await this.prisma.authSession.findUnique({
       where: {
@@ -86,6 +123,11 @@ export class AuthSessionService {
     );
 
     if (!valid) {
+      await this.revokeKnownReplay(
+        session.id,
+        digest,
+      );
+
       throw new UnauthorizedException(
         'Invalid refresh token',
       );
@@ -98,46 +140,70 @@ export class AuthSessionService {
       throw new Error('Failed to generate refresh token');
     }
 
-    // Keep the existing database session ID.
     const nextRefreshToken = Buffer.from(
       `${session.id}.${nextSecret.secret}`,
       'utf8',
     ).toString('base64url');
 
-    // Hash the exact token that will be returned.
-    const nextHash = await argon2.hash(
-      nextRefreshToken,
+    const nextHash = await argon2.hash(nextRefreshToken);
+
+    const rotated = await this.prisma.$transaction(
+      async (tx) => {
+        const now = new Date();
+
+        const nextExpiry = new Date(
+          now.getTime() + REFRESH_TOKEN_LIFETIME_MS,
+        );
+
+        const updated = await tx.authSession.updateMany({
+          where: {
+            id: session.id,
+            refreshTokenHash: session.refreshTokenHash,
+            revokedAt: null,
+            expiresAt: {
+              gt: now,
+            },
+            user: {
+              status: 'ACTIVE',
+            },
+          },
+          data: {
+            refreshTokenHash: nextHash,
+            expiresAt: nextExpiry,
+          },
+        });
+
+        if (updated.count !== 1) {
+          return false;
+        }
+
+        await tx.authRefreshTokenHistory.create({
+          data: {
+            sessionId: session.id,
+            tokenDigest: digest,
+            consumedAt: now,
+            expiresAt: session.expiresAt,
+          },
+        });
+
+        return true;
+      },
     );
 
-    const nextExpiry = new Date(
-      Date.now() + REFRESH_TOKEN_LIFETIME_MS,
-    );
+    if (!rotated) {
+      await this.revokeKnownReplay(
+        session.id,
+        digest,
+      );
 
-    // Conditional update prevents two concurrent refreshes
-    // from both successfully rotating the same token.
-    const updated = await this.prisma.authSession.updateMany({
-      where: {
-        id: session.id,
-        refreshTokenHash: session.refreshTokenHash,
-        revokedAt: null,
-        expiresAt: {
-          gt: new Date(),
-        },
-      },
-      data: {
-        refreshTokenHash: nextHash,
-        expiresAt: nextExpiry,
-      },
-    });
-
-    if (updated.count !== 1) {
       throw new UnauthorizedException(
-        'Refresh token already used or session unavailable',
+        'Invalid refresh token',
       );
     }
 
     return {
       user: session.user,
+      sessionId: session.id,
       refreshToken: nextRefreshToken,
       refreshExpiresIn:
         REFRESH_TOKEN_LIFETIME_MS / 1000,

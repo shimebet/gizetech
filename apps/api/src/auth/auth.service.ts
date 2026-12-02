@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { randomUUID } from 'node:crypto';
 import * as argon2 from 'argon2';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -118,10 +119,14 @@ export class AuthService {
       );
     }
 
+    const session = await this.sessions.createSession(user.id);
+
     const accessToken = await this.jwt.signAsync(
       {
         sub: user.id,
         username: user.username,
+        sid: session.sessionId,
+        jti: randomUUID(),
       },
       {
         secret,
@@ -130,7 +135,6 @@ export class AuthService {
       },
     );
 
-    const session = await this.sessions.createSession(user.id);
 
     return {
       tokenType: 'Bearer',
@@ -150,8 +154,6 @@ export class AuthService {
   }
 
   async refresh(refreshToken: string) {
-    const rotated = await this.sessions.rotateSession(refreshToken);
-
     const secret = process.env.JWT_ACCESS_SECRET;
 
     if (!secret) {
@@ -160,10 +162,14 @@ export class AuthService {
       );
     }
 
+    const rotated = await this.sessions.rotateSession(refreshToken);
+
     const accessToken = await this.jwt.signAsync(
       {
         sub: rotated.user.id,
         username: rotated.user.username,
+        sid: rotated.sessionId,
+        jti: randomUUID(),
       },
       {
         secret,
